@@ -1454,12 +1454,13 @@
       // Optional Firebase config — replace placeholder values with your own Firebase project config
       // to sync added Wishes (and meetup date) across devices in real time!
       const FIREBASE_CONFIG = {
-        apiKey: "",
-        authDomain: "",
-        projectId: "",
-        storageBucket: "",
-        messagingSenderId: "",
-        appId: ""
+        apiKey: "AIzaSyDdxh68wC65uC6pRWYsWJUrvLOWRNEm5Mc",
+        authDomain: "long-distance-gift.firebaseapp.com",
+        projectId: "long-distance-gift",
+        storageBucket: "long-distance-gift.firebasestorage.app",
+        messagingSenderId: "739811353820",
+        appId: "1:739811353820:web:e6d9c1870c1cac2fb48019",
+        measurementId: "G-N2YKDGWP4T"
       };
       const WISHES_DOC_PATH = { collection: "seven_little_gifts", doc: "shared_data" };
       let firestoreDb = null;
@@ -2536,7 +2537,7 @@
 
       // Firebase cross-device sync helpers
       async function syncWishesToFirebase() {
-        if (!firebaseReady || !firestoreDb) return;
+        if (!firebaseReady || !firestoreDb) return false;
         try {
           await firestoreDb
             .collection(WISHES_DOC_PATH.collection)
@@ -2546,8 +2547,11 @@
               meetDate: state.meetDate || '',
               updatedAt: Date.now()
             }, { merge: true });
+          return true;
         } catch (err) {
           console.warn('Firebase sync failed:', err);
+          showToast('Cloud sync failed — check Firestore Rules / internet');
+          return false;
         }
       }
 
@@ -2572,11 +2576,16 @@
               }
               if (typeof data.meetDate === 'string') {
                 state.meetDate = data.meetDate;
+                const dateInput = document.getElementById('inputMeetDate');
+                if (dateInput) dateInput.value = state.meetDate;
               }
               saveState();
               if (activeGiftId === 6 || activeGiftId === 7) {
                 renderGiftModalBody(activeGiftId);
               }
+            }, (err) => {
+              console.warn('Firebase listener error:', err);
+              showToast('Could not listen for live updates from Firebase');
             });
         } catch (err) {
           console.warn('Firebase init skipped:', err);
@@ -2600,19 +2609,27 @@
         const dt = document.getElementById('inputMeetDate').value;
         state.meetDate = dt || '';
         saveState();
-        await syncWishesToFirebase();
+        const synced = await syncWishesToFirebase();
         if (activeGiftId === 7) renderGiftModalBody(7);
         customModal.classList.remove('open');
-        showToast(state.meetDate ? 'Meetup date saved ✦' : 'Set to Until We Meet - Unknown');
+        if (synced) {
+          showToast(state.meetDate ? 'Meetup date saved & synced ✦' : 'Reset to Unknown & synced');
+        } else if (!firebaseReady) {
+          showToast(state.meetDate ? 'Meetup date saved locally ✦' : 'Set to Until We Meet - Unknown');
+        }
       });
       document.getElementById('clearMeetDateBtn').addEventListener('click', async () => {
         document.getElementById('inputMeetDate').value = '';
         state.meetDate = '';
         saveState();
-        await syncWishesToFirebase();
+        const synced = await syncWishesToFirebase();
         if (activeGiftId === 7) renderGiftModalBody(7);
         customModal.classList.remove('open');
-        showToast('Set back to Until We Meet - Unknown');
+        if (synced) {
+          showToast('Set back to Unknown & synced ✦');
+        } else if (!firebaseReady) {
+          showToast('Set back to Until We Meet - Unknown');
+        }
       });
 
       // Escape key closes modals
