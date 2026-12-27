@@ -642,33 +642,54 @@
     }
 
     .modal-banner {
-      padding: 26px 28px 20px;
+      padding: 24px 68px 18px 28px;
       border-bottom: 1px solid rgba(92, 114, 128, 0.12);
-      position: relative;
+      position: sticky;
+      top: 0;
+      z-index: 15;
       border-radius: 24px 24px 0 0;
     }
 
     .modal-close {
       position: absolute;
-      top: 16px;
-      right: 16px;
-      width: 36px;
-      height: 36px;
+      top: 14px;
+      right: 14px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      border: 1px solid rgba(53, 64, 74, 0.14);
-      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(53, 64, 74, 0.16);
+      background: rgba(255, 255, 255, 0.94);
       color: var(--ink);
-      font-size: 1.15rem;
+      font-size: 1.45rem;
+      line-height: 1;
       cursor: pointer;
+      z-index: 25;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      box-shadow: 0 4px 12px rgba(42, 58, 68, 0.08);
       transition: transform 0.2s ease, background 0.2s ease;
     }
 
-    .modal-close:hover {
-      transform: rotate(90deg) scale(1.06);
-      background: #ffffff;
+    .modal-close::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+    }
+
+    .modal-close:active {
+      transform: scale(0.92);
+      background: #edf4f0;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .modal-close:hover {
+        transform: rotate(90deg) scale(1.06);
+        background: #ffffff;
+      }
     }
 
     .modal-kicker {
@@ -1657,7 +1678,7 @@
         { id: 't1', title: 'Until I Found You', artist: 'Stephen Sanchez', src: 'audio/Stephen Sanchez - Until I Found You.m4a', notes: [523.25, 659.25, 783.99, 659.25, 698.46, 587.33, 523.25, 392.00] },
         { id: 't2', title: 'Here With Me', artist: 'd4vd', src: 'audio/d4vd - Here With Me (Official Audio).mp3', notes: [440.00, 523.25, 659.25, 587.33, 523.25, 493.88, 440.00, 392.00] },
         { id: 't3', title: 'Those Eyes', artist: 'New West', src: 'audio/New West - Those Eyes.mp3', notes: [392.00, 493.88, 587.33, 659.25, 587.33, 493.88, 523.25, 587.33] },
-        { id: 't4', title: 'Best Part', artist: 'Daniel Caesar ft. H.E.R.', src: 'audio/Daniel Caesar - Best Part ft. H.E.R.mp3', notes: [329.63, 440.00, 523.25, 659.25, 587.33, 440.00, 493.88, 392.00] },
+        { id: 't4', title: 'Birds Call Your Name', artist: 'Nicole Rossi', src: 'audio/Birds Call Your Name -Nicole Rossi.mp3', notes: [392.00, 493.88, 587.33, 659.25, 783.99, 659.25, 587.33, 493.88] },
         { id: 't5', title: 'Glue Song', artist: 'beabadoobee', src: 'audio/beabadoobee - Glue Song (Official Music Video).mp3', notes: [523.25, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 523.25] }
       ];
 
